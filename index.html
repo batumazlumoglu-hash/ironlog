@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#0A0A0A"/>
+<title>IRON LOG</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{background:#0A0A0A;color:#E8E8E8;font-family:'Barlow Condensed',sans-serif;letter-spacing:.02em;min-height:100vh;}
+  input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;}
+  input[type=number]{-moz-appearance:textfield;}
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-track{background:#111;}
+  ::-webkit-scrollbar-thumb{background:#333;}
+
+  /* HEADER */
+  #header{border-bottom:1px solid #1A1A1A;padding:0 16px;position:sticky;top:0;background:#0A0A0A;z-index:100;}
+  #header-top{display:flex;align-items:baseline;gap:10px;padding:16px 0 0;}
+  #header-top .logo-bold{font-weight:900;font-size:26px;letter-spacing:.08em;color:#fff;}
+  #header-top .logo-light{font-weight:300;font-size:26px;letter-spacing:.04em;color:#555;}
+  #header-top .tagline{margin-left:auto;font-size:10px;color:#444;font-weight:600;letter-spacing:.12em;}
+  #tabs{display:flex;gap:0;margin-top:4px;}
+  .tab-btn{background:none;border:none;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:.1em;padding:12px 16px;color:#555;position:relative;transition:color .15s;}
+  .tab-btn.active{color:#E8E8E8;}
+  .tab-btn.active::after{content:'';position:absolute;bottom:0;left:16px;right:16px;height:2px;background:#FF4D00;}
+
+  /* CONTENT */
+  #content{max-width:600px;margin:0 auto;padding:20px 16px 80px;}
+
+  /* WORKOUT SELECTOR */
+  .wk-selector{display:flex;gap:10px;margin-bottom:24px;}
+  .wk-btn{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;letter-spacing:.05em;padding:10px 24px;border:2px solid #222;cursor:pointer;background:none;color:#555;transition:all .15s;flex:1;text-align:center;}
+  .wk-btn.active-A{border-color:#FF4D00;color:#FF4D00;background:#FF4D0011;}
+  .wk-btn.active-B{border-color:#00C2FF;color:#00C2FF;background:#00C2FF11;}
+
+  /* DATE */
+  .date-row{text-align:right;margin-bottom:4px;}
+  .date-row span{font-size:11px;color:#555;font-weight:500;}
+
+  /* EXERCISE */
+  .exercise{margin-bottom:24px;}
+  .ex-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .ex-bar{width:3px;height:20px;flex-shrink:0;}
+  .ex-name{font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase;}
+  .ex-sub{font-size:10px;color:#555;letter-spacing:.08em;font-weight:600;}
+  .sets-table{padding-left:13px;}
+  .sets-header{display:grid;grid-template-columns:30px 1fr 1fr;gap:6px;margin-bottom:4px;}
+  .sets-header span{font-size:10px;color:#444;letter-spacing:.1em;font-weight:600;text-align:center;}
+  .sets-header span:first-child{text-align:left;}
+  .set-row{display:grid;grid-template-columns:30px 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px;}
+  .set-num{font-size:13px;color:#444;font-weight:700;}
+  .set-input{background:#161616;border:1px solid #2A2A2A;color:#E8E8E8;width:100%;padding:9px 6px;font-family:'Barlow',sans-serif;font-size:14px;text-align:center;outline:none;transition:border-color .15s;border-radius:0;}
+  .set-input:focus{border-color:#FF4D00;}
+  .set-input.blue:focus{border-color:#00C2FF;}
+  .no-weight{font-size:11px;color:#333;text-align:center;}
+
+  /* SAVE BTN */
+  .save-btn{width:100%;padding:16px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:18px;letter-spacing:.15em;border:none;cursor:pointer;text-transform:uppercase;margin-top:8px;}
+  .banner{background:#0D2A0D;border:1px solid #1A4A1A;color:#4CAF50;padding:10px 14px;margin-bottom:10px;font-size:12px;letter-spacing:.08em;font-weight:600;display:none;}
+  .banner.show{display:block;}
+
+  /* HISTORY */
+  .history-empty{color:#333;font-size:15px;font-weight:500;padding-top:40px;text-align:center;}
+  .history-count{font-size:11px;color:#444;letter-spacing:.12em;font-weight:600;margin-bottom:18px;}
+  .session-card{background:#111;border:1px solid #1E1E1E;border-left:3px solid transparent;margin-bottom:12px;padding:14px 16px;}
+  .session-card.A{border-left-color:#FF4D00;}
+  .session-card.B{border-left-color:#00C2FF;}
+  .session-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .session-wk{font-weight:900;font-size:18px;letter-spacing:.06em;}
+  .session-wk.A{color:#FF4D00;}
+  .session-wk.B{color:#00C2FF;}
+  .session-date{font-size:11px;color:#555;font-weight:500;}
+  .session-ex{margin-bottom:8px;}
+  .session-ex-name{font-size:11px;color:#888;font-weight:600;letter-spacing:.06em;margin-bottom:4px;text-transform:uppercase;}
+  .session-sets{display:flex;gap:6px;flex-wrap:wrap;}
+  .session-set-pill{font-size:11px;background:#1A1A1A;border:1px solid #242424;padding:3px 8px;color:#aaa;font-family:'Barlow',sans-serif;}
+
+  /* PROGRESS */
+  .prog-label{font-size:11px;color:#444;letter-spacing:.12em;font-weight:600;margin-bottom:14px;}
+  .ex-grid{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:24px;}
+  .ex-pick-btn{background:#111;border:1px solid #222;color:#aaa;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:13px;letter-spacing:.05em;padding:7px 12px;cursor:pointer;transition:all .15s;text-align:left;}
+  .ex-pick-btn:active{opacity:.7;}
+  .prog-ex-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+  .prog-ex-bar{width:3px;height:22px;}
+  .prog-ex-name{font-weight:700;font-size:17px;text-transform:uppercase;letter-spacing:.04em;}
+  .metric-btns{display:flex;gap:7px;margin-bottom:18px;flex-wrap:wrap;}
+  .metric-btn{background:none;border:1px solid #222;color:#555;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:.06em;padding:7px 12px;cursor:pointer;transition:all .15s;}
+  .metric-btn.active{border-color:#888;color:#E8E8E8;}
+  .chart-wrap{background:#0E0E0E;border:1px solid #1A1A1A;padding:16px 10px 10px;margin-bottom:14px;}
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .stat-card{background:#111;border:1px solid #1A1A1A;padding:12px 14px;}
+  .stat-label{font-size:10px;color:#444;letter-spacing:.12em;font-weight:600;margin-bottom:6px;}
+  .stat-val{font-size:20px;font-weight:800;}
+  .no-data{color:#333;font-size:14px;font-weight:500;padding-top:20px;text-align:center;}
+  .prog-hint{color:#333;font-size:14px;font-weight:500;padding-top:20px;text-align:center;}
+
+  /* Mobile tweaks */
+  @media(max-width:400px){
+    .wk-btn{font-size:17px;padding:10px 14px;}
+    .ex-name{font-size:14px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div id="header-top">
+    <span class="logo-bold">IRON</span>
+    <span class="logo-light">LOG</span>
+    <span class="tagline">TRAINING TRACKER</span>
+  </div>
+  <div id="tabs">
+    <button class="tab-btn active" onclick="switchTab('log')">LOG</button>
+    <button class="tab-btn" onclick="switchTab('history')">HISTORY</button>
+    <button class="tab-btn" onclick="switchTab('progress')">PROGRESS</button>
+  </div>
+</div>
+
+<div id="content">
+  <!-- LOG -->
+  <div id="tab-log">
+    <div class="wk-selector">
+      <button class="wk-btn active-A" id="btn-A" onclick="selectWorkout('A')">WORKOUT A</button>
+      <button class="wk-btn" id="btn-B" onclick="selectWorkout('B')">WORKOUT B</button>
+    </div>
+    <div class="date-row"><span id="today-date"></span></div>
+    <div id="exercises-container"></div>
+    <div class="banner" id="save-banner">✓ SESSION SAVED</div>
+    <button class="save-btn" id="save-btn" onclick="saveWorkout()">SAVE WORKOUT</button>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="tab-history" style="display:none;">
+    <div class="history-count" id="history-count"></div>
+    <div id="history-list"></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div id="tab-progress" style="display:none;">
+    <div class="prog-label">SELECT EXERCISE</div>
+    <div class="ex-grid" id="ex-grid"></div>
+    <div id="prog-detail"></div>
+  </div>
+</div>
+
+<script>
+const WORKOUTS = {
+  A: {
+    name: "Workout A",
+    color: "#FF4D00",
+    exercises: [
+      {id:"incline_press", name:"Incline Barbell Press", sets:3, repRange:"6–8", hasWeight:true},
+      {id:"military_press", name:"Military Press", sets:3, repRange:"8–12", hasWeight:true},
+      {id:"assisted_dips", name:"Assisted Dips", sets:3, repRange:"Fail", hasWeight:true},
+      {id:"cable_lat_raise", name:"Cable Lateral Raise", sets:4, repRange:"8–12", hasWeight:true},
+      {id:"toes_to_bar", name:"Hanging Toes to Bar", sets:3, repRange:"Fail", hasWeight:false},
+    ]
+  },
+  B: {
+    name: "Workout B",
+    color: "#00C2FF",
+    exercises: [
+      {id:"assisted_pullups", name:"Assisted Pull-Ups", sets:3, repRange:"6–8", hasWeight:true},
+      {id:"cable_row", name:"Cable Row", sets:3, repRange:"8–12", hasWeight:true},
+      {id:"db_row", name:"Single-Hand DB Row", sets:2, repRange:"8–12", hasWeight:true},
+      {id:"ez_curl", name:"EZ Bar Bicep Curl", sets:4, repRange:"8–12", hasWeight:true},
+      {id:"assisted_chinup", name:"Assisted Chin-Up", sets:3, repRange:"Fail", hasWeight:true},
+      {id:"cable_crunch", name:"Cable Crunch", sets:3, repRange:"20", hasWeight:true},
+    ]
+  }
+};
+
+const STORAGE_KEY = "ironlog_sessions";
+let currentWorkout = "A";
+let currentTab = "log";
+let selectedExercise = null;
+let currentMetric = "maxWeight";
+let chartInstance = null;
+let sessions = [];
+
+function loadSessions(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]"); }catch{ return []; }
+}
+function saveSessions(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions)); }
+
+function formatDate(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+}
+
+function init(){
+  sessions = loadSessions();
+  document.getElementById("today-date").textContent = formatDate(new Date().toISOString());
+  renderExercises();
+}
+
+function switchTab(tab){
+  currentTab = tab;
+  ["log","history","progress"].forEach(t=>{
+    document.getElementById("tab-"+t).style.display = t===tab?"block":"none";
+  });
+  document.querySelectorAll(".tab-btn").forEach((btn,i)=>{
+    btn.classList.toggle("active", ["log","history","progress"][i]===tab);
+  });
+  // Fix orange underline for active tab
+  document.querySelectorAll(".tab-btn").forEach(btn=>{
+    btn.style.removeProperty("--tab-color");
+  });
+  if(tab==="history") renderHistory();
+  if(tab==="progress") renderProgressExGrid();
+}
+
+function selectWorkout(w){
+  currentWorkout = w;
+  document.getElementById("btn-A").className = "wk-btn" + (w==="A"?" active-A":"");
+  document.getElementById("btn-B").className = "wk-btn" + (w==="B"?" active-B":"");
+  document.getElementById("save-btn").style.background = WORKOUTS[w].color;
+  document.getElementById("save-btn").style.color = "#000";
+  renderExercises();
+}
+
+function renderExercises(){
+  const wk = WORKOUTS[currentWorkout];
+  const container = document.getElementById("exercises-container");
+  container.innerHTML = "";
+  wk.exercises.forEach(ex=>{
+    const div = document.createElement("div");
+    div.className = "exercise";
+    div.id = "ex-"+ex.id;
+    let setsHTML = "";
+    for(let i=0;i<ex.sets;i++){
+      const weightCell = ex.hasWeight
+        ? `<input type="number" class="set-input${currentWorkout==="B"?" blue":""}" placeholder="—" id="w-${ex.id}-${i}" inputmode="decimal" step="0.5"/>`
+        : `<span class="no-weight">—</span>`;
+      setsHTML += `<div class="set-row">
+        <span class="set-num">${i+1}</span>
+        <input type="number" class="set-input${currentWorkout==="B"?" blue":""}" placeholder="—" id="r-${ex.id}-${i}" inputmode="numeric"/>
+        ${weightCell}
+      </div>`;
+    }
+    div.innerHTML = `
+      <div class="ex-header">
+        <div class="ex-bar" style="background:${wk.color}"></div>
+        <div>
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-sub">${ex.sets} SETS · ${ex.repRange} REPS</div>
+        </div>
+      </div>
+      <div class="sets-table">
+        <div class="sets-header">
+          <span>SET</span><span>REPS</span>${ex.hasWeight?'<span>KG</span>':'<span></span>'}
+        </div>
+        ${setsHTML}
+      </div>`;
+    container.appendChild(div);
+  });
+  document.getElementById("save-btn").style.background = wk.color;
+  document.getElementById("save-btn").style.color = "#000";
+}
+
+function saveWorkout(){
+  const wk = WORKOUTS[currentWorkout];
+  const setData = {};
+  wk.exercises.forEach(ex=>{
+    setData[ex.id] = [];
+    for(let i=0;i<ex.sets;i++){
+      const reps = document.getElementById("r-"+ex.id+"-"+i)?.value || "";
+      const weight = ex.hasWeight ? (document.getElementById("w-"+ex.id+"-"+i)?.value || "") : "";
+      setData[ex.id].push({reps, weight});
+    }
+  });
+  const session = {
+    id: Date.now().toString(),
+    workoutType: currentWorkout,
+    date: new Date().toISOString(),
+    sets: setData
+  };
+  sessions.unshift(session);
+  saveSessions();
+  renderExercises();
+  const banner = document.getElementById("save-banner");
+  banner.classList.add("show");
+  setTimeout(()=>banner.classList.remove("show"), 2500);
+}
+
+function renderHistory(){
+  const list = document.getElementById("history-list");
+  const count = document.getElementById("history-count");
+  count.textContent = sessions.length + " SESSION" + (sessions.length!==1?"S":"") + " LOGGED";
+  if(sessions.length===0){
+    list.innerHTML = '<div class="history-empty">No sessions yet. Log your first workout.</div>';
+    return;
+  }
+  list.innerHTML = "";
+  sessions.forEach(session=>{
+    const wk = WORKOUTS[session.workoutType];
+    let exHTML = "";
+    wk.exercises.forEach(ex=>{
+      const exSets = session.sets[ex.id]||[];
+      const hasData = exSets.some(s=>s.reps||s.weight);
+      if(!hasData) return;
+      const pills = exSets.map(s=>{
+        const r = s.reps||"—";
+        const w = ex.hasWeight && s.weight ? ` × ${s.weight}kg` : "";
+        return `<span class="session-set-pill">${r}${w}</span>`;
+      }).join("");
+      exHTML += `<div class="session-ex">
+        <div class="session-ex-name">${ex.name}</div>
+        <div class="session-sets">${pills}</div>
+      </div>`;
+    });
+    const card = document.createElement("div");
+    card.className = `session-card ${session.workoutType}`;
+    card.innerHTML = `
+      <div class="session-head">
+        <span class="session-wk ${session.workoutType}">WORKOUT ${session.workoutType}</span>
+        <span class="session-date">${formatDate(session.date)}</span>
+      </div>
+      ${exHTML}`;
+    list.appendChild(card);
+  });
+}
+
+function renderProgressExGrid(){
+  const grid = document.getElementById("ex-grid");
+  grid.innerHTML = "";
+  ["A","B"].forEach(wk=>{
+    WORKOUTS[wk].exercises.forEach(ex=>{
+      const btn = document.createElement("button");
+      btn.className = "ex-pick-btn" + (selectedExercise===ex.id?" active":"");
+      if(selectedExercise===ex.id){
+        btn.style.borderColor = WORKOUTS[wk].color;
+        btn.style.color = WORKOUTS[wk].color;
+        btn.style.background = WORKOUTS[wk].color+"11";
+      }
+      btn.textContent = ex.name;
+      btn.onclick = ()=>{ selectedExercise=ex.id; renderProgressExGrid(); renderProgDetail(); };
+      grid.appendChild(btn);
+    });
+  });
+  if(!selectedExercise){
+    document.getElementById("prog-detail").innerHTML = '<div class="prog-hint">Select an exercise above to view your progress.</div>';
+  }
+}
+
+function getChartData(exId){
+  const relevant = sessions.filter(s=>WORKOUTS[s.workoutType].exercises.some(e=>e.id===exId)).slice().reverse();
+  return relevant.map(s=>{
+    const exSets = s.sets[exId]||[];
+    const weights = exSets.map(st=>parseFloat(st.weight)).filter(v=>!isNaN(v));
+    const reps = exSets.map(st=>parseFloat(st.reps)).filter(v=>!isNaN(v));
+    const totalVolume = exSets.reduce((acc,st)=>{
+      const w=parseFloat(st.weight)||0, r=parseFloat(st.reps)||0;
+      return acc+w*r;
+    },0);
+    return {
+      date: formatDate(s.date),
+      maxWeight: weights.length?Math.max(...weights):null,
+      totalVolume: Math.round(totalVolume),
+      maxReps: reps.length?Math.max(...reps):null
+    };
+  });
+}
+
+function renderProgDetail(){
+  if(!selectedExercise) return;
+  const allEx = [...WORKOUTS.A.exercises,...WORKOUTS.B.exercises];
+  const ex = allEx.find(e=>e.id===selectedExercise);
+  const wkKey = Object.keys(WORKOUTS).find(k=>WORKOUTS[k].exercises.some(e=>e.id===selectedExercise));
+  const wk = WORKOUTS[wkKey];
+  const data = getChartData(selectedExercise);
+  const detail = document.getElementById("prog-detail");
+
+  if(data.length===0){
+    detail.innerHTML = '<div class="no-data">No data yet for this exercise.</div>';
+    return;
+  }
+
+  const metrics = {maxWeight:"Max Weight (kg)", totalVolume:"Total Volume (kg)", maxReps:"Max Reps"};
+  const metricBtns = Object.entries(metrics).map(([k,v])=>
+    `<button class="metric-btn${currentMetric===k?" active":""}" onclick="setMetric('${k}')">${v}</button>`
+  ).join("");
+
+  const bestWeight = Math.max(...data.map(d=>d.maxWeight||0));
+  const bestVolume = Math.max(...data.map(d=>d.totalVolume||0));
+
+  detail.innerHTML = `
+    <div class="prog-ex-header">
+      <div class="prog-ex-bar" style="background:${wk.color}"></div>
+      <div class="prog-ex-name">${ex.name}</div>
+    </div>
+    <div class="metric-btns">${metricBtns}</div>
+    <div class="chart-wrap"><canvas id="prog-chart" height="200"></canvas></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">SESSIONS</div><div class="stat-val" style="color:${wk.color}">${data.length}</div></div>
+      <div class="stat-card"><div class="stat-label">BEST WEIGHT</div><div class="stat-val" style="color:${wk.color}">${bestWeight}kg</div></div>
+      <div class="stat-card"><div class="stat-label">BEST VOLUME</div><div class="stat-val" style="color:${wk.color}">${bestVolume}kg</div></div>
+    </div>`;
+
+  if(chartInstance){ chartInstance.destroy(); chartInstance=null; }
+  const ctx = document.getElementById("prog-chart").getContext("2d");
+  chartInstance = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: data.map(d=>d.date),
+      datasets:[{
+        label: metrics[currentMetric],
+        data: data.map(d=>d[currentMetric]),
+        borderColor: wk.color,
+        backgroundColor: wk.color+"22",
+        pointBackgroundColor: wk.color,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        borderWidth: 2,
+        tension: 0.3,
+        fill: true,
+        spanGaps: true
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:"#111",
+          borderColor: wk.color,
+          borderWidth:1,
+          titleColor:"#888",
+          bodyColor: wk.color,
+          titleFont:{family:"Barlow",size:11},
+          bodyFont:{family:"Barlow",size:13,weight:"600"}
+        }
+      },
+      scales:{
+        x:{
+          grid:{color:"#1E1E1E"},
+          ticks:{color:"#555",font:{family:"Barlow",size:10}},
+          border:{color:"#222"}
+        },
+        y:{
+          grid:{color:"#1E1E1E"},
+          ticks:{color:"#555",font:{family:"Barlow",size:10}},
+          border:{display:false}
+        }
+      }
+    }
+  });
+}
+
+function setMetric(m){
+  currentMetric = m;
+  renderProgDetail();
+}
+
+init();
+</script>
+</body>
+</html>
